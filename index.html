@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+	<!DOCTYPE html>
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
@@ -15,13 +15,21 @@
     </header>
 
     <div class="card no-print" id="questionnaire">
-        <h2>1. Організаційно-правовий профіль фірми (Вибір алгоритму)</h2>
-        <div class="form-group full">
+        <h2>1. Організаційно-правовий профіль фірми (вибір алгоритму)</h2>
+        <div class="form-group full" id="firmTypeGroup">
             <label>Оберіть формат юридичної фірми:</label>
             <div class="radio-group">
-                <label><input type="radio" name="firmType" value="AO" checked> Адвокатське об’єднання (АО) / Бюро (АБ)</label>
-                <label><input type="radio" name="firmType" value="TOV"> Юридична компанія (ТОВ / ПП без статусу АО)</label>
-                <label><input type="radio" name="firmType" value="HYBRID"> Гібридна структура (АО + консалтингове ТОВ)</label>
+                <label><input type="radio" name="firmCategory" value="ADV"> Адвокатське утворення (АО або АБ)</label>
+                <label><input type="radio" name="firmCategory" value="TOV"> Юридична компанія (ТОВ / ПП без статусу АО)</label>
+                <label><input type="radio" name="firmCategory" value="HYBRID"> Гібридна структура (АО + консалтингове ТОВ)</label>
+            </div>
+            <!-- Уточнення форми адвокатського утворення (з'являється при виборі першої категорії) -->
+            <div id="advSubTypeGroup" class="hidden" style="margin-top: 12px; padding: 10px 14px; background: #f1f5f9; border-left: 3px solid var(--primary); border-radius: 4px;">
+                <label style="margin-bottom: 6px;">Уточніть організаційно-правову форму адвокатського утворення:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="advSubType" value="AO"> Адвокатське об’єднання (АО)</label>
+                    <label><input type="radio" name="advSubType" value="AB"> Адвокатське бюро (АБ)</label>
+                </div>
             </div>
         </div>
 
@@ -39,10 +47,11 @@
                 <input type="text" id="city" placeholder="Київ" autocomplete="off">
             </div>
             <div class="form-group">
-                <label>Чи обробляє фірма дані клієнтів/контрагентів з ЄС (GDPR)?</label>
-                <select id="hasGdpr">
+                <label>Чи обробляє фірма персональні дані, на які поширюється GDPR?</label>
+                <select id="hasGdpr" required>
+                    <option value="" selected disabled hidden>Оберіть відповідь</option>
                     <option value="YES">Так (активувати 72-годинний дедлайн ст.33 GDPR)</option>
-                    <option value="NO">Ні (лише резиденти України)</option>
+                    <option value="NO">Ні</option>
                 </select>
             </div>
         </div>
