@@ -147,20 +147,15 @@ function generateDocs() {
         return;
     }
     const hasGdpr = gdprValue === 'YES';
-
     // Для вибору текстових шаблонів AO та AB використовують спільний адвокатський модуль 'AO'
     const templateModuleKey = (resolvedType === 'AO' || resolvedType === 'AB') ? 'AO' : resolvedType;
-//  const type = document.querySelector('input[name="firmType"]:checked').value;
     const firmName = getSafeVal('firmName');
     const secondFirmName = getSafeVal('secondFirmName');
     const BarPhone = getSafeVal('barPhone');
-
-
     const data = {
         FIRM_NAME: firmName,
         SECOND_FIRM_NAME: secondFirmName,
-//        FULL_ENTITY_TITLE: type === 'HYBRID' ? `${firmName} та ${secondFirmName}` : firmName,
-        FULL_ENTITY_TITLE: resolvedType === 'HYBRID' ? `${safeFirmName} та ${safeSecondFirmName}` : safeFirmName,
+        FULL_ENTITY_TITLE: resolvedType === 'HYBRID' ? `${firmName} та ${secondFirmName}` : firmName,
         CITY: getSafeVal('city'),
         HEAD_GRK: getSafeVal('headGrk'),
         HEAD_PHONE: getSafeVal('headPhone'),
@@ -175,15 +170,11 @@ function generateDocs() {
         NDA_YEARS: getSafeVal('ndaYears'),
         // Гриф затвердження: тільки для AO — рішення зборів, для AB, TOV, HYBRID — наказ керівника
         APPROVAL_DOC: resolvedType === 'AO' ? 'Рішенням загальних зборів партнерів' : 'Наказом керівника',
-//        APPROVAL_DOC: type === 'AO' ? 'Рішенням загальних зборів партнерів' : 'Наказом керівника',
         MODULE_SECTION: window.TEMPLATES.modules[templateModuleKey],
-//        MODULE_SECTION: window.TEMPLATES.modules[type],
         GDPR_CLAUSE: hasGdpr ? window.TEMPLATES.gdpr.YES : window.TEMPLATES.gdpr.NO,
         CHECKLIST_MODULE: window.TEMPLATES.checklistModules[templateModuleKey],
-//        CHECKLIST_MODULE: window.TEMPLATES.checklistModules[type],
         GDPR_CHECKLIST_NOTE: hasGdpr ? 'та підготувати повідомлення наглядовому органу за ст. 33 GDPR (дедлайн 72 год)' : '',
         BAR_CONTACT_ITEM: (resolvedType === 'AO' || resolvedType === 'AB' || resolvedType === 'HYBRID')
-//        BAR_CONTACT_ITEM: (type === 'AO' || type === 'HYBRID')
             ? `<li><strong>Черговий представник Ради адвокатів регіону:</strong> ${BarPhone}</li>`
             : ''
     };
@@ -200,7 +191,6 @@ function exportToWord() {
     const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://w3.org'><head><meta charset='utf-8'><title>Регламент</title><style>body{font-family:'Times New Roman',serif;font-size:14pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid black;padding:5px;}</style></head><body>";
     const footer = "</body></html>";
     const sourceHTML = header + content + footer;
-
     const blob = new Blob(['\ufeff', sourceHTML], { type: 'application/msword' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
