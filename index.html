@@ -145,7 +145,13 @@
     <script src="templates_reg_2.js"></script>
     <script src="templates_apps.js"></script>
     <script src="script.js"></script>
-<script src="test.js"></script>
+<script>
+    if (new URLSearchParams(window.location.search).get('test') === '1') {
+        const testScript = document.createElement('script');
+        testScript.src = 'test.js';
+        document.body.appendChild(testScript);
+    }
+</script>
 
 </body>
 </html>
