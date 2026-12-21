@@ -6,7 +6,7 @@ window.TEMPLATES.checklistModules = {
     HYBRID: '<li><strong>[✓] Контроль Гібриду (Модуль В):</strong> Розділено бази даних <strong>{{FIRM_NAME}}</strong> (АО) та <strong>{{SECOND_FIRM_NAME}}</strong> (ТОВ); для контуру АО діє виклик Ради адвокатів (<strong>{{BAR_PHONE}}</strong>).</li>'
 };
 
-sk='<div align="center">[ &nbsp; &nbsp; ]</div>';
+const sk='<div align="center">[ &nbsp; &nbsp; ]</div>';
 
 window.TEMPLATES.appendix1 = [
     '<p class="right-note"><strong>ДОДАТОК 1</strong> до Регламенту<br />{{FULL_ENTITY_TITLE}}</p>',

@@ -146,9 +146,15 @@
     <script src="templates_apps.js"></script>
     <script src="script.js"></script>
 <script>
-    if (new URLSearchParams(window.location.search).get('test') === '1') {
+    const testMode = new URLSearchParams(window.location.search).get('test');
+
+    if (testMode === '1' || testMode === 'matrix') {
         const testScript = document.createElement('script');
-        testScript.src = 'test.js';
+
+        testScript.src = testMode === 'matrix'
+            ? 'test-matrix.js'
+            : 'test.js';
+
         document.body.appendChild(testScript);
     }
 </script>
