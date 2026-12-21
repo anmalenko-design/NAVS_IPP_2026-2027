@@ -186,9 +186,17 @@ function generateDocs() {
     document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
 }
 
-function exportToWord() {
-    const content = document.getElementById('exportContainer').innerHTML;
-    const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://w3.org'><head><meta charset='utf-8'><title>Регламент</title><style>body{font-family:'Times New Roman',serif;font-size:14pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid black;padding:5px;}</style></head><body>";
+function exportToWord_old() {
+//    const content = document.getElementById('exportContainer').innerHTML;
+      const exportContainer = document.getElementById('exportContainer');
+      const content = Array.from(exportContainer.querySelectorAll('.tab-content'))
+        .map(el => {
+          const clone = el.cloneNode(true);
+          clone.classList.remove('hidden');
+          return clone.outerHTML;
+          })
+        .join('');
+    const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/1999/xhtml'><head><meta charset='utf-8'><title>Регламент</title><style>body{font-family:'Times New Roman',serif;font-size:14pt;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid black;padding:5px;}.tab-content{page-break-after:always;}.tab-content:last-child{page-break-after:auto;}.approval-box{text-align:right;margin-bottom:25px;font-size: 12pt;page-break-inside:avoid !important;break-inside:avoid !important;mso-pagination:widow-orphan;}.approval-box p{page-break-before:avoid !important;page-break-after:avoid !important;page-break-inside:avoid !important;}.approval-box strong{page-break-after:avoid !important;}#tabReg{page-break-before: auto !important;break-before: auto !important;}#tabReg .approval-box{page-break-before:avoid !important;break-before:avoid !important;}</style></head><body>";
     const footer = "</body></html>";
     const sourceHTML = header + content + footer;
     const blob = new Blob(['\ufeff', sourceHTML], { type: 'application/msword' });
@@ -199,5 +207,125 @@ function exportToWord() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    setTimeout(() => {
+       URL.revokeObjectURL(url);
+    }, 500);
 }
+
+function exportToWord() {
+    const tabs = document.querySelectorAll('#exportContainer > .tab-content');
+    const content = Array.from(tabs).map((tab, index) => {
+        const pageBreak = index > 0
+            ? '<br style="page-break-before:always; clear:both;" />'
+            : '';
+        return pageBreak + tab.innerHTML;
+        }).join('');
+    const header = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office'
+          xmlns:w='urn:schemas-microsoft-com:office:word'
+          xmlns='http://www.w3.org/1999/xhtml'>
+    <head>
+        <meta charset='utf-8'>
+        <title>Регламент</title>
+        <style>
+            @page {
+                size: 21cm 29.7cm;
+                margin: 2cm 2cm 2cm 3cm;
+            }
+
+            body {
+                font-family: 'Times New Roman', serif;
+                font-size: 14pt;
+                line-height: 1.4;
+            }
+
+            /* Заголовки */
+            h3 {
+                text-align: center;
+                text-transform: uppercase;
+            }
+            .right-note {
+                text-align: right;
+                font-size: 12pt;
+            }
+
+            h4 {
+                color: black;
+            }
+
+            /* Гриф затвердження */
+            .approval-box {
+                text-align: right;
+                margin-bottom: 25px;
+                font-size: 12pt;
+                page-break-inside: avoid;
+            }
+
+            /* Таблиці документа */
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            th, td {
+                border: 1px solid black;
+                padding: 5px;
+            }
+
+            .no-borders,
+            .no-borders tr,
+            .no-borders td,
+            .no-borders th {
+                border: none !important;
+}
+        </style>
+    </head>
+    <body>`;
+
+    const footer = "</body></html>";
+    const sourceHTML = header + content + footer;
+
+    const blob = new Blob(['\ufeff', sourceHTML], {
+        type: 'application/msword'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'Reglament_Kiberbezpeka_Yurfirma.doc';
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setTimeout(() => {
+        URL.revokeObjectURL(url);
+    }, 500);
+}
+
+
+// При зміні будь-якого поля анкети приховуємо попередній результат
+function invalidateResult(event) {
+    const field = event.target;
+
+    // Реагуємо лише на поля введення
+    if (!field.matches('input, select, textarea')) {
+        return;
+    }
+
+    // Не враховуємо поля, які можуть бути всередині сформованого результату
+    if (field.closest('#resultSection')) {
+        return;
+    }
+
+    const resultSection = document.getElementById('resultSection');
+
+    if (resultSection) {
+        resultSection.classList.add('hidden');
+    }
+}
+
+// Відстежуємо введення тексту та зміну значень полів
+document.addEventListener('input', invalidateResult);
+document.addEventListener('change', invalidateResult);

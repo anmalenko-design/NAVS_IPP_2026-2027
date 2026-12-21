@@ -215,6 +215,13 @@ input[type="text"]:focus::placeholder {
     color: white;
 }
 
+.no-borders,
+.no-borders tr,
+.no-borders td,
+.no-borders th {
+    border: none !important;
+}
+
 .doc-output {
     background: white;
     padding: 40px;
@@ -290,4 +297,9 @@ input[type="text"]:focus::placeholder {
         display: block !important;
         page-break-after: always;
     }
+}
+
+.empty2write {
+    color: #d32f2f;
+    font-weight: bold;
 }
