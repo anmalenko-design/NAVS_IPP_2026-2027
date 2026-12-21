@@ -1,9 +1,202 @@
 
+
+// =====================================================
+// КОНТРОЛЬ ПІДТВЕРДЖЕННЯ ПОЛІВ АНКЕТИ
+// =====================================================
+
+function getActiveReviewFields() {
+    return [
+        ...document.querySelectorAll(
+            '[data-review-required="true"]'
+        )
+    ].filter(el => {
+        // Виключаємо поля, приховані разом із батьківським блоком
+        if (el.closest('.hidden')) return false;
+
+        // Виключаємо поля, які фактично не відображаються
+        if (el.getClientRects().length === 0) return false;
+
+        return true;
+    });
+}
+
+
+// Отримання зрозумілої назви поля
+function getReviewFieldLabel(el) {
+    const group = el.closest('.form-group');
+
+    if (group) {
+        const label = group.querySelector('label');
+        if (label) return label.textContent.trim();
+    }
+
+    return el.dataset.reviewLabel || el.id;
+}
+
+
+// Відображення стану конкретного поля
+function updateFieldReviewUI(el) {
+    const review = el.parentElement.querySelector(
+        `.field-review[data-for="${el.id}"]`
+    );
+
+    if (!review) return;
+
+    const status = review.querySelector('.field-review-status');
+    const button = review.querySelector('.field-review-btn');
+
+    if (el.dataset.reviewed === 'true') {
+        status.textContent = '✓ Перевірено';
+        status.className = 'field-review-status reviewed';
+        button.textContent = 'Підтверджено';
+        button.classList.add('is-reviewed');
+    } else {
+        status.textContent = 'Не перевірено';
+        status.className = 'field-review-status pending';
+        button.textContent = 'Підтвердити';
+        button.classList.remove('is-reviewed');
+    }
+}
+
+
+// Створення елементів підтвердження
+function initFieldReview() {
+    const fields = document.querySelectorAll(
+        '[data-review-required="true"]'
+    );
+
+    fields.forEach(el => {
+        // Не створюємо повторно елементи та обробники
+        if (el.dataset.reviewInitialized === 'true') return;
+
+        el.dataset.reviewInitialized = 'true';
+        el.dataset.reviewed = 'false';
+
+        const review = document.createElement('div');
+        review.className = 'field-review';
+        review.dataset.for = el.id;
+
+        review.innerHTML = `
+            <span class="field-review-status pending">
+                Не перевірено
+            </span>
+            <button
+                type="button"
+                class="field-review-btn"
+            >
+                Підтвердити
+            </button>
+        `;
+
+        // Розміщуємо блок підтвердження після поля
+        el.insertAdjacentElement('afterend', review);
+
+        const button = review.querySelector(
+            '.field-review-btn'
+        );
+
+        // Користувач підтверджує, що перевірив значення
+        button.addEventListener('click', () => {
+
+            // Для обов'язкових полів не дозволяємо порожнє значення
+            if (
+                el.dataset.valueRequired === 'true' &&
+                !el.value.trim()
+            ) {
+                alert(
+                    `Заповніть поле «${getReviewFieldLabel(el)}».`
+                );
+                el.focus();
+                return;
+            }
+
+            el.dataset.reviewed = 'true';
+
+            updateFieldReviewUI(el);
+            updateReviewSummary();
+        });
+
+        // Будь-яке редагування скасовує підтвердження
+        const resetReview = () => {
+            el.dataset.reviewed = 'false';
+
+            updateFieldReviewUI(el);
+            updateReviewSummary();
+        };
+
+        el.addEventListener('input', resetReview);
+        el.addEventListener('change', resetReview);
+
+        updateFieldReviewUI(el);
+    });
+
+    updateReviewSummary();
+}
+
+
+// Поля, які ще не підтверджені
+function getUnreviewedFields() {
+    return getActiveReviewFields().filter(el =>
+        el.dataset.reviewed !== 'true'
+    );
+}
+
+
+// Загальний стан готовності анкети
+function updateReviewSummary() {
+    const btn = document.getElementById('btnGenerate');
+
+    if (!btn) return;
+
+    let summary = document.getElementById('reviewSummary');
+
+    if (!summary) {
+        summary = document.createElement('div');
+        summary.id = 'reviewSummary';
+
+        btn.insertAdjacentElement('afterend', summary);
+    }
+
+    const pending = getUnreviewedFields();
+
+    if (pending.length === 0) {
+        summary.innerHTML = `
+            <div class="review-ready">
+                ✓ Усі необхідні поля перевірено.
+                Можна генерувати документи.
+            </div>
+        `;
+    } else {
+        const names = pending.map(el =>
+            escapeHtml(getReviewFieldLabel(el))
+        );
+
+        summary.innerHTML = `
+            <div class="review-warning">
+                <strong>Генерацію документів заблоковано.</strong>
+                <p>
+                    Необхідно перевірити ще полів:
+                    <strong>${pending.length}</strong>
+                </p>
+                <ul>
+                    ${names.map(name => `<li>${name}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+    }
+
+    // Кнопка генерації доступна лише після підтвердження всіх активних полів
+    btn.disabled = pending.length > 0;
+}
+
+
 document.addEventListener('DOMContentLoaded', () => {
     // Одразу при відкритті сторінки ховаємо зайві поля під обраний за замовчуванням тип фірми
     toggleFields();
 
-     document.querySelectorAll('input[name="firmCategory"]').forEach(radio => {
+    initFieldReview();
+
+    document.querySelectorAll('input[name="firmCategory"]').forEach(radio => {
         radio.addEventListener('change', toggleFields);
     });
 
@@ -80,6 +273,7 @@ function toggleFields() {
         label.innerText = 'Повне найменування юридичної компанії (ТОВ / ПП):';
         firmInput.placeholder = 'ТОВ «Юридична компанія «Правовий Консалтинг»';
     }
+    updateReviewSummary();
 }
 
 function escapeHtml(value) {
@@ -97,11 +291,16 @@ function escapeHtml(value) {
 //    return el.value.trim() || el.placeholder || '';
 //}
 
-function getSafeVal(id) {
+/*function getSafeVal(id) {
     const el = document.getElementById(id);
     if (!el) return '';
     const rawValue = el.value.trim() || el.placeholder || '';
     return escapeHtml(rawValue);
+}*/
+
+function getSafeVal(id) {
+    const el = document.getElementById(id);
+    return el ? escapeHtml(el.value.trim()) : '';
 }
 
 function switchTab(tabId, activeBtn) {
@@ -124,6 +323,26 @@ function applyPlaceholders(templateStr, data) {
 }
 
 function generateDocs() {
+
+    const pendingFields = getUnreviewedFields();
+
+    if (pendingFields.length > 0) {
+        updateReviewSummary();
+
+        alert(
+            'Перед генерацією документів необхідно перевірити всі активні поля анкети.'
+        );
+
+        pendingFields[0].scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+        });
+
+        pendingFields[0].focus();
+
+        return;
+    }
+
     const resolvedType = getResolvedFirmType();
 //    const selectedFirmRadio = document.querySelector('input[name="firmType"]:checked');
     // перевірка вибору форми фірми

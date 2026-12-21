@@ -303,3 +303,86 @@ input[type="text"]:focus::placeholder {
     color: #d32f2f;
     font-weight: bold;
 }
+
+/* =====================================================
+   ПІДТВЕРДЖЕННЯ ПОЛІВ АНКЕТИ
+   ===================================================== */
+
+.field-review {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.field-review-status {
+    font-size: 12px;
+}
+
+.field-review-status.pending {
+    color: #a66b13;
+}
+
+.field-review-status.reviewed {
+    color: #27804a;
+}
+
+.field-review-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.field-review-btn:hover {
+    background: #f0f0f0;
+}
+
+.field-review-btn.is-reviewed {
+    border-color: #27804a;
+    color: #27804a;
+}
+
+#reviewSummary {
+    margin-top: 12px;
+    margin-bottom: 12px;
+    font-size: 14px;
+}
+
+.review-warning {
+    padding: 12px;
+    border: 1px solid #d69e2e;
+    border-radius: 6px;
+    background: #fffaf0;
+    color: #744210;
+}
+
+.review-warning p {
+    margin: 6px 0;
+}
+
+.review-warning ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+}
+
+.review-ready {
+    padding: 10px;
+    border: 1px solid #27804a;
+    border-radius: 6px;
+    background: #f0fff4;
+    color: #27804a;
+    font-weight: 600;
+}
+
+/* Неактивна кнопка генерації */
+#btnGenerate:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

@@ -36,15 +36,18 @@
         <div class="grid">
             <div class="form-group">
                 <label id="firmNameLabel">Повне найменування АО / АБ:</label>
-                <input type="text" id="firmName" placeholder="Адвокатське об’єднання «Правовий Захист»" autocomplete="off">
+                <input type="text" id="firmName" value="Адвокатське об’єднання «Правовий Захист»" placeholder="Введіть повне найменування юридичної особи"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group hidden" id="secondFirmGroup">
                 <label>Найменування консалтингового ТОВ (для гібриду):</label>
-                <input type="text" id="secondFirmName" placeholder="ТОВ «Правовий Консалтинг»" autocomplete="off">
+                <input type="text" id="secondFirmName" value="ТОВ «Правовий Консалтинг»" placeholder="Введіть найменування консалтингового ТОВ"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Місто реєстрації:</label>
-                <input type="text" id="city" placeholder="Київ" autocomplete="off">
+                <input type="text" id="city" value="Київ" placeholder="Введіть місто реєстрації"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Чи обробляє фірма персональні дані, на які поширюється GDPR?</label>
@@ -60,23 +63,28 @@
         <div class="grid">
             <div class="form-group">
                 <label>Керівник ГРК (ПІБ, посада):</label>
-                <input type="text" id="headGrk" placeholder="Коваленко Олександр Петрович, керуючий партнер" autocomplete="off">
+                <input type="text" id="headGrk" value="Коваленко Олександр Петрович, керуючий партнер" placeholder="ПІБ та посада керівника"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Телефон Керівника ГРК (для голосового зв’язку):</label>
-                <input type="text" id="headPhone" placeholder="+38 (067) 111-22-33" autocomplete="off">
+                <input type="text" id="headPhone" value="+38 (067) 111-22-33" placeholder="Контактний телефон керівника"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Технічний координатор / ІТ-підрядник (ПІБ / назва):</label>
-                <input type="text" id="techCoord" placeholder="Мельник Ігор Васильович, керівник ІТ-відділу" autocomplete="off">
+                <input type="text" id="techCoord" value="Мельник Ігор Васильович, керівник ІТ-відділу" placeholder="ПІБ та посада технічного координатора"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Телефон Технічного координатора (24/7):</label>
-                <input type="text" id="techPhone" placeholder="+38 (050) 444-55-66" autocomplete="off">
+                <input type="text" id="techPhone" value="+38 (050) 444-55-66" placeholder="Контактний телефон технічного координатора"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group full">
                 <label>Координатор із правових питань та комунікацій (ПІБ, посада):</label>
-                <input type="text" id="legalCoord" placeholder="Бондаренко Олена Сергіївна, партнер практики захисту даних" autocomplete="off">
+                <input type="text" id="legalCoord" value="Бондаренко Олена Сергіївна, партнер практики захисту даних" placeholder="ПІБ та посада юридичного координатора"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
         </div>
 
@@ -84,27 +92,32 @@
         <div class="grid">
             <div class="form-group">
                 <label>Резервний захищений канал зв’язку ГРК:</label>
-                <input type="text" id="backupChannel" placeholder="закрита група «ГРК-Екстрений» у месенджері Signal" autocomplete="off">
+                <input type="text" id="backupChannel" value="закрита група «ГРК-Екстрений» у месенджері Signal" placeholder="Вкажіть резервний канал зв'язку"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Основні хмарні / файлові системи:</label>
-                <input type="text" id="cloudSystems" placeholder="Google Workspace, локальний сервер клієнтських досьє" autocomplete="off">
+                <input type="text" id="cloudSystems" value="Google Workspace, локальний сервер клієнтських досьє" placeholder="Перелічіть хмарні та локальні системи"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group" id="barCouncilGroup">
                 <label>Телефон чергового представника Ради адвокатів регіону:</label>
-                <input type="text" id="barPhone" placeholder="+38 (044) 234-56-78" autocomplete="off">
+                <input type="text" id="barPhone" value="+38 (044) 234-56-78" placeholder="Контактний телефон адвокатського самоврядування"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Зовнішня команда кіберфорензики (назва, телефон):</label>
-                <input type="text" id="forensicsContact" placeholder="ТОВ «КіберФорензика Україна», +38 (044) 999-88-77" autocomplete="off">
+                <input type="text" id="forensicsContact" value="ТОВ «КіберФорензика Україна», +38 (044) 999-88-77" placeholder="Назва та контакти фахівців із цифрової криміналістики"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Штраф за порушення NDA форензиками (грн):</label>
-                <input type="text" id="ndaPenalty" placeholder="500 000 (п’ятсот тисяч)" autocomplete="off">
+                <input type="text" id="ndaPenalty" value="500 000 (п’ятсот тисяч)" placeholder="Розмір штрафу за порушення NDA"
+                    autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
             <div class="form-group">
                 <label>Строк дії NDA для конфіденційної інформації (років):</label>
-                <input type="text" id="ndaYears" placeholder="5" autocomplete="off">
+                <input type="text" id="ndaYears" value="5" placeholder="Строк дії NDA у роках" autocomplete="off" data-review-required="true" data-value-required="true">
             </div>
         </div>
 

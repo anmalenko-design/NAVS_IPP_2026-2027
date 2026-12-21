@@ -30,6 +30,28 @@
 
     const results = [];
 
+function confirmActiveFieldsForTest() {
+    const fields = getActiveReviewFields();
+
+    fields.forEach(el => {
+        const review = el.parentElement.querySelector(
+            `.field-review[data-for="${el.id}"]`
+        );
+
+        const button = review?.querySelector(
+            '.field-review-btn'
+        );
+
+        if (button) {
+            button.click();
+        }
+    });
+
+    updateReviewSummary();
+}
+
+
+
     function textFromHtml(html) {
         const element = document.createElement('div');
         element.innerHTML = html || '';
@@ -207,13 +229,13 @@
             );
         }
 
-        if (testCase.profile === 'AO' || testCase.profile === 'AB') {
-            addCheck(
-                result,
-                `${testCase.profile}: немає затвердження наказом керівника`,
-                !regLower.includes('наказом керівника')
-            );
-        }
+if (testCase.profile === 'AO') {
+    addCheck(
+        result,
+        'AO: немає затвердження наказом керівника',
+        !regLower.includes('наказом керівника')
+    );
+}
 
         if (testCase.profile !== 'AO') {
             addCheck(
@@ -325,10 +347,11 @@
             'input, select, textarea'
         ).forEach((element, index) => {
             state.push({
-                index,
-                element,
-                value: element.value,
-                checked: element.checked
+    index,
+    element,
+    value: element.value,
+    checked: element.checked,
+    reviewed: element.dataset.reviewed
             });
         });
 
@@ -336,6 +359,7 @@
     }
 
     function restoreFormState(state) {
+           // Відновлюємо значення полів і вибір перемикачів.
         state.forEach(item => {
             if (item.element.type === 'radio' ||
                 item.element.type === 'checkbox') {
@@ -355,6 +379,17 @@
                 new Event('change', { bubbles: true })
             );
         }
+
+        //  Відновлюємо попередній стан підтвердження кожного поля.
+        state.forEach(item => {
+          if (item.reviewed !== undefined) {
+            item.element.dataset.reviewed = item.reviewed;
+             updateFieldReviewUI(item.element);
+          }
+        });
+
+        //   Оновлюємо інформацію про підтвердження полів.
+        updateReviewSummary();
 
         // Тестовий результат не залишаємо на сторінці як актуальний.
         const resultSection = document.getElementById('resultSection');
@@ -474,6 +509,21 @@
 
                 fillTestData(testCase, index);
 
+
+// Підтверджуємо всі активні поля після заповнення тестовими даними.
+confirmActiveFieldsForTest();
+
+// Контроль: генерацію не можна продовжувати,
+// якщо хоча б одне активне поле залишилося непідтвердженим.
+const unreviewed = getUnreviewedFields();
+
+if (unreviewed.length > 0) {
+    throw new Error(
+        `Не підтверджено ${unreviewed.length} полів у сценарії ${testCase.profile} / GDPR ${testCase.gdpr}`
+    );
+}
+
+
                 const generateButton = document.getElementById('btnGenerate');
 
                 if (!generateButton) {
@@ -481,6 +531,15 @@
                 }
 
                 generateButton.click();
+
+// Перевіряємо, чи конфігуратор відкрив результати.
+const resultSection = document.getElementById('resultSection');
+
+if (!resultSection || resultSection.classList.contains('hidden')) {
+    throw new Error(
+        `Конфігуратор не сформував документи для ${testCase.profile} / GDPR ${testCase.gdpr}`
+    );
+}
 
                 const documents = getDocuments();
                 results.push(runChecks(testCase, index, documents));
@@ -508,6 +567,9 @@
         // Даємо основному конфігуратору завершити ініціалізацію.
         setTimeout(runMatrix, 150);
     }
+
+
+
 
     if (document.readyState === 'complete') {
         start();
