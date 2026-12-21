@@ -386,3 +386,76 @@ input[type="text"]:focus::placeholder {
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+/* Верхній блок шапки з посиланням на інструкцію */
+.header-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+}
+
+.header-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.instruction-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    max-width: 310px;
+    padding: 13px 16px;
+    color: #ffffff;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 10px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.instruction-link:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.23);
+    transform: translateY(-2px);
+}
+
+.instruction-icon {
+    font-size: 34px;
+    line-height: 1;
+}
+
+.instruction-link-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.instruction-link-text strong {
+    font-size: 15px;
+}
+
+.instruction-link-text small {
+    font-size: 11px;
+    line-height: 1.4;
+    opacity: 0.9;
+}
+
+.instruction-arrow {
+    font-size: 20px;
+    margin-left: 3px;
+}
+
+/* Адаптація для вузьких екранів */
+@media (max-width: 700px) {
+    .header-main {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .instruction-link {
+        align-self: flex-start;
+        max-width: 100%;
+    }
+}
