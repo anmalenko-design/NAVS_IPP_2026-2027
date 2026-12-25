@@ -393,6 +393,10 @@ function generateDocs() {
         GDPR_CLAUSE: hasGdpr ? window.TEMPLATES.gdpr.YES : window.TEMPLATES.gdpr.NO,
         CHECKLIST_MODULE: window.TEMPLATES.checklistModules[templateModuleKey],
         GDPR_CHECKLIST_NOTE: hasGdpr ? 'та підготувати повідомлення наглядовому органу за ст. 33 GDPR (дедлайн 72 год)' : '',
+        NDA_SECRET_ITEM: window.TEMPLATES.ndaClauses[resolvedType === 'TOV' ? 'TOV' : 'AO'].secretItem,
+        NDA_STATUS_CLAUSE: window.TEMPLATES.ndaClauses[resolvedType === 'TOV' ? 'TOV' : 'AO'].statusClause,
+        NDA_POLICE_NOTICE: window.TEMPLATES.ndaClauses[resolvedType === 'TOV' ? 'TOV' : 'AO'].policeNotice,
+        NDA_TERM_CLAUSE: window.TEMPLATES.ndaClauses[resolvedType === 'TOV' ? 'TOV' : 'AO'].termClause,
         BAR_CONTACT_ITEM: (resolvedType === 'AO' || resolvedType === 'AB' || resolvedType === 'HYBRID')
             ? `<li><strong>Черговий представник Ради адвокатів регіону:</strong> ${BarPhone}</li>`
             : ''
@@ -457,7 +461,10 @@ function exportToWord() {
                 font-size: 14pt;
                 line-height: 1.4;
             }
-
+            .empty2write {
+                color: #d32f2f;
+                font-weight: bold;
+            }
             /* Заголовки */
             h3 {
                 text-align: center;
@@ -467,7 +474,6 @@ function exportToWord() {
                 text-align: right;
                 font-size: 12pt;
             }
-
             h4 {
                 color: black;
             }
