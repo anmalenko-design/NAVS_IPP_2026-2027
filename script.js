@@ -405,6 +405,7 @@ function generateDocs() {
     document.getElementById('tabApp1').innerHTML = applyPlaceholders(window.TEMPLATES.appendix1, data);
     document.getElementById('tabApp2').innerHTML = applyPlaceholders(window.TEMPLATES.appendix2, data);
     document.getElementById('tabApp3').innerHTML = applyPlaceholders(window.TEMPLATES.appendix3, data);
+    document.getElementById('tabApp4').innerHTML = applyPlaceholders(window.TEMPLATES.appendix4, data);
     document.getElementById('resultSection').classList.remove('hidden');
     document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
 }

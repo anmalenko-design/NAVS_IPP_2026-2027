@@ -6,21 +6,7 @@ const pjs1='<p align="justify" style="text-align: justify; text-indent: 1.25cm; 
 const pjul='<p align="justify" style="text-align: justify; margin: 0; margin-left: 0; text-indent: 1.25cm; font-size:14pt;">';
 const h4s='<p style="margin-left: 3.75cm; text-indent: -2.50cm; text-align: left; font-size:14pt; font-weight: bold; margin-top: 30pt;">';
 
-window.TEMPLATES.gdpr = {
-    YES: [
-        pjs,'<strong>6.3.2. Повідомлення наглядових органів ЄС (GDPR):</strong> ',
-        'Оскільки Фірма обробляє персональні дані резидентів Європейського Союзу, ',
-        'у разі порушення безпеки персональних даних, що створює ризик для прав і свобод фізичних осіб, ',
-        'Керівник ГРК забезпечує подання повідомлення наглядовому органу ЄС (DPA) ',
-        'не пізніше ніж протягом <strong>72 годин</strong> з моменту виявлення інциденту (ст. 33 GDPR).</p>'
-    ].join(''),
-    NO: [
-        pjs,'<strong>6.3.2. Повідомлення національних регуляторів:</strong> ',
-        'Інформування Уповноваженого ВРУ з прав людини здійснюється відповідно до ',
-        'Закону України «Про захист персональних даних» та Порядку обміну інформацією ',
-        'про кіберінциденти (наказ Адміністрації Держспецзв’язку від 14.05.2026 № 351).</p>'
-    ].join('')
-};
+
 
 window.TEMPLATES.modules = {
     AO: [

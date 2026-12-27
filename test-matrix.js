@@ -25,7 +25,8 @@
         { id: 'tabReg',  name: 'Регламент' },
         { id: 'tabApp1', name: 'Додаток 1 — Чекліст' },
         { id: 'tabApp2', name: 'Додаток 2 — Пам’ятка' },
-        { id: 'tabApp3', name: 'Додаток 3 — Форми' }
+        { id: 'tabApp3', name: 'Додаток 3 — Інструкція ПД' },
+        { id: 'tabApp4', name: 'Додаток 4 — Форми' }
     ];
 
     const results = [];
@@ -48,6 +49,57 @@ function confirmActiveFieldsForTest() {
     });
 
     updateReviewSummary();
+}
+
+
+
+function clickGenerateAndGetDocuments(generateButton, resultSection) {
+    let alertMessage = '';
+    let scriptError = '';
+
+    const originalAlert = window.alert;
+
+    const captureError = event => {
+        scriptError = event.message ||
+            event.error?.message ||
+            'Невідома JavaScript-помилка';
+    };
+
+    // Тимчасово перехоплюємо повідомлення генератора.
+    window.alert = message => {
+        alertMessage = String(message);
+    };
+
+    window.addEventListener('error', captureError, true);
+
+    try {
+        generateButton.click();
+    } finally {
+        window.alert = originalAlert;
+        window.removeEventListener('error', captureError, true);
+    }
+
+    if (alertMessage) {
+        throw new Error(
+            `Генератор зупинився на перевірці: ${alertMessage}`
+        );
+    }
+
+    if (scriptError) {
+        throw new Error(
+            `JavaScript-помилка під час генерації: ${scriptError}`
+        );
+    }
+
+    if (!resultSection ||
+        resultSection.classList.contains('hidden')) {
+        throw new Error(
+            'Генерація завершилася без відображення результату. ' +
+            'Перевірте консоль браузера.'
+        );
+    }
+
+    return getDocuments();
 }
 
 
@@ -400,6 +452,9 @@ if (testCase.profile === 'AO') {
     }
 
     function renderReport() {
+        // Видаляємо попередній звіт перед формуванням нового.
+        document.getElementById('matrixTestReport')?.remove();
+
         const total = results.reduce(
             (sum, result) => sum + result.checks.length,
             0
@@ -498,8 +553,109 @@ if (testCase.profile === 'AO') {
         console.log(`ПІДСУМОК: ${passed}/${total} перевірок успішні.`);
     }
 
+
+    // Виконання одного сценарію за профілем та GDPR.
+    function runMatrixScenario(profile, gdpr) {
+
+        const index = CASES.findIndex(item =>
+            item.profile === profile &&
+            item.gdpr === gdpr
+        );
+
+        if (index === -1) {
+            console.error(`Невідомий сценарій: ${profile} / GDPR ${gdpr}`);
+            return;
+        }
+
+        const testCase = CASES[index];
+
+        // Прибираємо попередній звіт.
+        results.length = 0;
+
+        // Знаходимо область результатів.
+        const resultSection = document.getElementById('resultSection');
+
+        try {
+
+            console.log(`Ручний тест: ${profile} / GDPR ${gdpr}`);
+
+            // 1. Заповнюємо анкету тестовими даними.
+            fillTestData(testCase, index);
+
+            // 2. Підтверджуємо всі активні поля.
+            confirmActiveFieldsForTest();
+
+            // 3. Перевіряємо підтвердження активних полів.
+            const unreviewed = getUnreviewedFields();
+
+            if (unreviewed.length > 0) {
+                throw new Error(
+                    `Не підтверджено ${unreviewed.length} активних полів`
+                );
+            }
+
+            // 4. Знаходимо штатну кнопку генерації.
+            const generateButton = document.getElementById('btnGenerate');
+
+            if (!generateButton) {
+                throw new Error('Не знайдено кнопку #btnGenerate');
+            }
+
+            // 5. Приховуємо результат попереднього сценарію.
+            if (resultSection) {
+                resultSection.classList.add('hidden');
+            }
+
+            // 6. Перевіряємо готовність генератора.
+            updateReviewSummary();
+
+            if (generateButton.disabled) {
+                throw new Error('Кнопка генерації заблокована');
+            }
+
+            // 7. Імітуємо натискання штатної кнопки генерації.
+            const documents = clickGenerateAndGetDocuments(
+                generateButton,
+                resultSection
+            );
+
+            // 8. Перевіряємо сформовані документи.
+            results.push(
+                runChecks(testCase, index, documents)
+            );
+
+        } catch (error) {
+
+            console.error(
+                `Помилка сценарію ${profile} / GDPR ${gdpr}:`,
+                error
+            );
+
+            results.push({
+                profile: profile,
+                gdpr: gdpr,
+                documents: {},
+                checks: [{
+                    description: 'Виконання сценарію',
+                    passed: false,
+                    details: error.message
+                }]
+            });
+        }
+
+        // 9. Показуємо звіт, але НЕ відновлюємо анкету
+        // і НЕ приховуємо сформовані документи.
+        renderReport();
+    }
+
+    // Робимо функцію доступною кнопкам тестової панелі.
+    window.runMatrixScenario = runMatrixScenario;
+
     function runMatrix() {
         const originalState = saveFormState();
+
+        // Кожен повний запуск матриці починається з чистого звіту.
+        results.length = 0;
 
         try {
             CASES.forEach((testCase, index) => {
@@ -509,40 +665,40 @@ if (testCase.profile === 'AO') {
 
                 fillTestData(testCase, index);
 
+                // Підтверджуємо всі активні поля після заповнення тестовими даними.
+                confirmActiveFieldsForTest();
 
-// Підтверджуємо всі активні поля після заповнення тестовими даними.
-confirmActiveFieldsForTest();
+                // Контроль: генерацію не можна продовжувати,
+                // якщо хоча б одне активне поле залишилося непідтвердженим.
+                const unreviewed = getUnreviewedFields();
 
-// Контроль: генерацію не можна продовжувати,
-// якщо хоча б одне активне поле залишилося непідтвердженим.
-const unreviewed = getUnreviewedFields();
-
-if (unreviewed.length > 0) {
-    throw new Error(
-        `Не підтверджено ${unreviewed.length} полів у сценарії ${testCase.profile} / GDPR ${testCase.gdpr}`
-    );
-}
-
+                if (unreviewed.length > 0) {
+                  throw new Error(
+                   `Не підтверджено ${unreviewed.length} полів у сценарії ${testCase.profile} / GDPR ${testCase.gdpr}`
+                  );
+                }
 
                 const generateButton = document.getElementById('btnGenerate');
 
                 if (!generateButton) {
-                    throw new Error('Не знайдено кнопку #btnGenerate');
+                  throw new Error('Не знайдено кнопку #btnGenerate');
                 }
 
-                generateButton.click();
+                if (generateButton.disabled) {
+                  throw new Error('Кнопка генерації заблокована');
+                }
 
-// Перевіряємо, чи конфігуратор відкрив результати.
-const resultSection = document.getElementById('resultSection');
+                const resultSection = document.getElementById('resultSection');
 
-if (!resultSection || resultSection.classList.contains('hidden')) {
-    throw new Error(
-        `Конфігуратор не сформував документи для ${testCase.profile} / GDPR ${testCase.gdpr}`
-    );
-}
+                const documents = clickGenerateAndGetDocuments(
+                  generateButton,
+                  resultSection
+                );
 
-                const documents = getDocuments();
-                results.push(runChecks(testCase, index, documents));
+                results.push(
+                  runChecks(testCase, index, documents)
+                );
+
             });
         } catch (error) {
             console.error('Помилка виконання тестового сценарію:', error);
@@ -562,18 +718,36 @@ if (!resultSection || resultSection.classList.contains('hidden')) {
             renderReport();
         }
     }
-
+/*
     function start() {
         // Даємо основному конфігуратору завершити ініціалізацію.
         setTimeout(runMatrix, 150);
     }
-
-
-
 
     if (document.readyState === 'complete') {
         start();
     } else {
         window.addEventListener('load', start, { once: true });
     }
+})();
+*/
+    // Відкриваємо функцію матричного тестування для виклику з кнопки.
+    window.runMatrixTests = runMatrix;
+
+    // Автоматичний запуск — тільки за параметром ?test=matrix.
+    // Функція повного матричного тестування доступна зовні.
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get('test') === 'matrix') {
+        function start() {
+            setTimeout(runMatrix, 150);
+        }
+
+        if (document.readyState === 'complete') {
+            start();
+        } else {
+            window.addEventListener('load', start, { once: true });
+        }
+    }
+
 })();
