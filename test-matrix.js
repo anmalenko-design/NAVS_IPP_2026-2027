@@ -359,10 +359,10 @@ if (testCase.profile === 'AO') {
                 window.TEMPLATES.checklistModules[moduleKey]
             );
 
-            // Перевірка GDPR-фрагмента в Регламенті.
+            // Перевірка GDPR-фрагмента в ------Регламенті----- в Інструкції!
             checkTemplateSignature(
                 result,
-                'tabReg',
+                'tabApp3',
                 window.TEMPLATES.gdpr &&
                 window.TEMPLATES.gdpr[testCase.gdpr]
             );
